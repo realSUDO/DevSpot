@@ -22,6 +22,18 @@ function ensureDirs() {
 
 type FileEntry = { name: string; uri: string; size: number };
 
+function listFilesRecursive(directory: Directory): FileEntry[] {
+  return directory.list().flatMap(entry => {
+    if (entry instanceof File) {
+      return [{ name: entry.name, uri: entry.uri, size: entry.size }];
+    }
+    if (entry instanceof Directory) {
+      return listFilesRecursive(entry);
+    }
+    return [];
+  });
+}
+
 export default function LibraryScreen() {
   const [tab, setTab] = useState<Tab>('snippets');
   const [snippets, setSnippets] = useState<Snippet[]>([]);
@@ -38,7 +50,7 @@ export default function LibraryScreen() {
 
   const loadFiles = () => {
     ensureDirs();
-    const attachments = ATTACH_DIR.list().filter(i => i instanceof File).map(f => ({ name: f.name, uri: f.uri, size: f.size }));
+    const attachments = listFilesRecursive(ATTACH_DIR);
     const exportFiles = EXPORT_DIR.list().filter(i => i instanceof File).map(f => ({ name: f.name, uri: f.uri, size: f.size }));
     setFiles(attachments);
     setExports(exportFiles);
@@ -85,7 +97,7 @@ export default function LibraryScreen() {
       {tab === 'snippets' && (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.list}>
           {/* Liked Snippets row */}
-          <TouchableOpacity style={s.likedRow} activeOpacity={0.7}>
+          <TouchableOpacity style={s.likedRow} onPress={() => router.push('/favorites')} activeOpacity={0.7}>
             <View style={s.likedIcon}><Ionicons name="heart" size={20} color="#fff" /></View>
             <View style={s.likedInfo}>
               <Text style={s.likedTitle}>Liked Snippets</Text>

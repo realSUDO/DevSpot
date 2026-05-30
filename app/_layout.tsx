@@ -21,6 +21,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#121212' }, animation: 'fade' }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="snippet/[id]" />
+        <Stack.Screen name="favorites" options={{ headerShown: false }} />
         <Stack.Screen name="settings" options={{ headerShown: true, title: 'Settings', headerStyle: { backgroundColor: '#181818' }, headerTintColor: '#fff', animation: 'slide_from_right' }} />
       </Stack>
     </>

@@ -3,14 +3,19 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import * as Clipboard from 'expo-clipboard';
+import * as ImagePicker from 'expo-image-picker';
+import { File, Directory, Paths } from 'expo-file-system';
 import { Snippet } from '../../types';
-import { getSnippetById, deleteSnippet, toggleFavorite } from '../../database/db';
+import { getSnippetById, deleteSnippet, toggleFavorite, saveExplanation } from '../../database/db';
+import { getCodeExplanation } from '../../services/ai';
+import { exportAsTxt, exportAsJs, exportAsJson, shareSnippet } from '../../services/export';
 import { Colors } from '../../constants/theme';
 
 export default function SnippetDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const [snippet, setSnippet] = useState<Snippet | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
 
   const load = () => { if (id) getSnippetById(id).then(setSnippet); };
   useEffect(() => { load(); }, [id]);
@@ -21,6 +26,39 @@ export default function SnippetDetail() {
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: async () => { await deleteSnippet(id!); router.back(); } },
     ]);
+  };
+
+  const handleExplain = async () => {
+    if (!snippet) return;
+    setAiLoading(true);
+    const result = await getCodeExplanation(snippet.code, snippet.language);
+    setAiLoading(false);
+    if (result.error) { Alert.alert('AI Error', result.error); return; }
+    await saveExplanation(id!, result.explanation);
+    load();
+  };
+
+  const handleExport = () => {
+    if (!snippet) return;
+    Alert.alert('Export Snippet', 'Choose format:', [
+      { text: '.txt', onPress: () => { exportAsTxt(snippet); Alert.alert('Exported!', 'Saved to Library → Exports'); } },
+      { text: '.js', onPress: () => { exportAsJs(snippet); Alert.alert('Exported!', 'Saved to Library → Exports'); } },
+      { text: '.json', onPress: () => { exportAsJson(snippet); Alert.alert('Exported!', 'Saved to Library → Exports'); } },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  };
+
+  const handleShare = async () => { if (snippet) await shareSnippet(snippet); };
+
+  const handleAttach = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
+    if (!result.canceled && result.assets[0]) {
+      const attachDir = new Directory(Paths.document, `devsnippets/attachments/${id}`);
+      if (!attachDir.exists) attachDir.create({ intermediates: true });
+      const src = new File(result.assets[0].uri);
+      await src.copy(new File(attachDir, `screenshot_${Date.now()}.jpg`));
+      Alert.alert('Attached!', 'Screenshot saved to Library → Attachments');
+    }
   };
 
   if (!snippet) return <View style={s.center}><ActivityIndicator color={Colors.primary} size="large" /></View>;
@@ -34,7 +72,10 @@ export default function SnippetDetail() {
             <Ionicons name="chevron-down" size={24} color="#fff" />
           </TouchableOpacity>
           <Text style={s.headerLabel}>{snippet.language}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+            <TouchableOpacity onPress={handleAttach}>
+              <Ionicons name="attach-outline" size={22} color="#B3B3B3" />
+            </TouchableOpacity>
             <TouchableOpacity onPress={handleFavorite}>
               <Ionicons name={snippet.isFavorite ? 'heart' : 'heart-outline'} size={22} color={snippet.isFavorite ? Colors.primary : '#B3B3B3'} />
             </TouchableOpacity>
@@ -64,9 +105,13 @@ export default function SnippetDetail() {
             <Ionicons name="create-outline" size={18} color="#fff" />
             <Text style={s.bottomBtnText}>Edit</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={s.bottomBtn} onPress={() => Alert.alert('Share', 'Coming soon')}>
+          <TouchableOpacity style={s.bottomBtn} onPress={handleShare}>
             <Ionicons name="share-outline" size={18} color="#fff" />
             <Text style={s.bottomBtnText}>Share</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={s.bottomBtn} onPress={handleExport}>
+            <Ionicons name="download-outline" size={18} color="#fff" />
+            <Text style={s.bottomBtnText}>Export</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[s.bottomBtn, { borderColor: '#E74C3C40' }]} onPress={handleDelete}>
             <Ionicons name="trash-outline" size={18} color="#E74C3C" />
@@ -74,15 +119,19 @@ export default function SnippetDetail() {
           </TouchableOpacity>
         </View>
 
-        {/* Explain with AI - dark rectangular box */}
+        {/* Explain with AI */}
         {!snippet.explanation ? (
-          <TouchableOpacity style={s.aiBox} onPress={() => Alert.alert('AI', 'Configure API key in Settings.')} activeOpacity={0.85}>
-            <Ionicons name="sparkles" size={20} color={Colors.primary} />
+          <TouchableOpacity style={s.aiBox} onPress={handleExplain} activeOpacity={0.85} disabled={aiLoading}>
+            {aiLoading ? (
+              <ActivityIndicator size="small" color={Colors.primary} />
+            ) : (
+              <Ionicons name="sparkles" size={20} color={Colors.primary} />
+            )}
             <View style={{ flex: 1 }}>
-              <Text style={s.aiBoxTitle}>Explain with AI</Text>
-              <Text style={s.aiBoxSub}>Get a logic breakdown of this snippet</Text>
+              <Text style={s.aiBoxTitle}>{aiLoading ? 'Generating...' : 'Explain with AI'}</Text>
+              <Text style={s.aiBoxSub}>{aiLoading ? 'Using Groq Llama 3.3 70B' : 'Get a logic breakdown of this snippet'}</Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color="#555" />
+            {!aiLoading && <Ionicons name="chevron-forward" size={16} color="#555" />}
           </TouchableOpacity>
         ) : (
           <View style={s.aiBox}>

@@ -3,9 +3,13 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import * as SecureStore from 'expo-secure-store';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { File, Paths } from 'expo-file-system';
+import { getAllSnippets } from '../database/db';
 import { Colors } from '../constants/theme';
 
 const API_KEY_STORE = 'ai_api_key';
+const THEME_KEY = 'app_theme';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -13,10 +17,25 @@ export default function SettingsScreen() {
   const [showKey, setShowKey] = useState(false);
   const [hasKey, setHasKey] = useState(false);
   const [darkMode, setDarkMode] = useState(true);
+  const [snippetCount, setSnippetCount] = useState(0);
+  const [dbSize, setDbSize] = useState('...');
 
   useEffect(() => {
     SecureStore.getItemAsync(API_KEY_STORE).then(k => { if (k) { setApiKey(k); setHasKey(true); } });
+    AsyncStorage.getItem(THEME_KEY).then(v => { if (v !== null) setDarkMode(v === 'dark'); });
+    getAllSnippets().then(s => setSnippetCount(s.length));
+    // Get DB file size
+    try {
+      const dbFile = new File(Paths.document, '../databases/devsnippets.db');
+      if (dbFile.exists) setDbSize(formatSize(dbFile.size));
+      else setDbSize('< 1 KB');
+    } catch { setDbSize('< 1 KB'); }
   }, []);
+
+  const handleThemeToggle = async (val: boolean) => {
+    setDarkMode(val);
+    await AsyncStorage.setItem(THEME_KEY, val ? 'dark' : 'light');
+  };
 
   const handleSaveKey = async () => {
     if (!apiKey.trim()) { Alert.alert('Error', 'Enter an API key'); return; }
@@ -90,7 +109,7 @@ export default function SettingsScreen() {
             </View>
             <Switch
               value={darkMode}
-              onValueChange={setDarkMode}
+              onValueChange={handleThemeToggle}
               trackColor={{ false: '#282828', true: Colors.primary }}
               thumbColor="#fff"
             />
@@ -105,11 +124,12 @@ export default function SettingsScreen() {
               <Ionicons name="server" size={20} color="#B3B3B3" />
               <Text style={s.settingLabel}>SQLite usage</Text>
             </View>
+            <Text style={{ color: '#B3B3B3', fontSize: 13 }}>{snippetCount} snippets</Text>
           </View>
           <View style={s.storageBar}>
-            <View style={s.storageFill} />
+            <View style={[s.storageFill, { width: `${Math.min(snippetCount * 2, 100)}%` }]} />
           </View>
-          <Text style={s.storageText}>Local database</Text>
+          <Text style={s.storageText}>{dbSize} used • Local SQLite database</Text>
         </View>
 
         {/* Status */}
@@ -129,6 +149,12 @@ export default function SettingsScreen() {
       </ScrollView>
     </View>
   );
+}
+
+function formatSize(b: number) {
+  if (b < 1024) return `${b} B`;
+  if (b < 1048576) return `${(b / 1024).toFixed(1)} KB`;
+  return `${(b / 1048576).toFixed(1)} MB`;
 }
 
 const s = StyleSheet.create({
