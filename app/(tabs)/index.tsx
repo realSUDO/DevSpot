@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, FlatList, Dimensions } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, FlatList, Dimensions, Image } from 'react-native';
 import { useCallback, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -81,8 +81,15 @@ export default function HomeScreen() {
               showsHorizontalScrollIndicator={false}
               renderItem={({ item }) => (
                 <TouchableOpacity style={styles.shelfCard} onPress={() => router.push(`/snippet/${item.id}`)} activeOpacity={0.8}>
-                  <View style={[styles.shelfArt, { backgroundColor: langColor(item.language) + '20' }]}>
-                    <Text style={[styles.shelfArtText, { color: langColor(item.language) }]}>{item.language.slice(0, 2).toUpperCase()}</Text>
+                  <View style={[styles.shelfArt, { backgroundColor: langColor(item.language) + '28' }]}>
+                    <View style={[styles.logoBackdrop, { backgroundColor: langColor(item.language) + '18' }]} />
+                    <View style={styles.logoWrap}>
+                      <Text style={[styles.shelfArtText, { color: langColor(item.language) }]}>{langMark(item.language)}</Text>
+                      {langLogoUrl(item.language) ? (
+                        <Image source={{ uri: langLogoUrl(item.language) }} style={styles.logoImage} resizeMode="contain" />
+                      ) : null}
+                    </View>
+                    <Text style={styles.shelfLang}>{item.language.toUpperCase()}</Text>
                   </View>
                   <Text style={styles.shelfCardTitle} numberOfLines={2}>{item.title}</Text>
                   <Text style={styles.shelfCardSub}>{item.language}</Text>
@@ -143,6 +150,30 @@ function langColor(lang: string) {
   return m[lang] || '#1DB954';
 }
 
+function langLogoUrl(lang: string) {
+  const m: Record<string, string> = {
+    javascript: 'javascript/javascript-original.svg',
+    typescript: 'typescript/typescript-original.svg',
+    python: 'python/python-original.svg',
+    go: 'go/go-original.svg',
+    rust: 'rust/rust-original.svg',
+    html: 'html5/html5-original.svg',
+    css: 'css3/css3-original.svg',
+    java: 'java/java-original.svg',
+    bash: 'bash/bash-original.svg',
+    swift: 'swift/swift-original.svg',
+  };
+  const icon = m[lang];
+  if (!icon) return '';
+  const source = `https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${icon}`;
+  return `https://wsrv.nl/?url=${encodeURIComponent(source)}&w=180&h=180&fit=contain&output=png`;
+}
+
+function langMark(lang: string) {
+  const m: Record<string, string> = { javascript: 'JS', typescript: 'TS', python: 'PY', go: 'GO', rust: 'RS', html: 'HTML', css: 'CSS', sql: 'SQL', java: 'JV', bash: '$_', swift: 'SW' };
+  return m[lang] || '</>';
+}
+
 function timeAgo(iso: string) {
   const d = Date.now() - new Date(iso).getTime();
   const m = Math.floor(d / 60000);
@@ -169,8 +200,12 @@ const styles = StyleSheet.create({
   emptyText: { color: Colors.text, fontSize: 16, fontWeight: '600', marginTop: 12 },
   emptySubtext: { color: Colors.textSecondary, fontSize: 13, marginTop: 4 },
   shelfCard: { width: 150, marginRight: 12 },
-  shelfArt: { width: 150, height: 150, borderRadius: 4, justifyContent: 'center', alignItems: 'center', marginBottom: 8 },
-  shelfArtText: { fontSize: 28, fontWeight: '800' },
+  shelfArt: { width: 150, height: 150, borderRadius: 8, justifyContent: 'center', alignItems: 'center', marginBottom: 8, overflow: 'hidden' },
+  logoBackdrop: { position: 'absolute', width: 118, height: 118, borderRadius: 16, transform: [{ rotate: '-8deg' }] },
+  logoWrap: { width: 92, height: 92, justifyContent: 'center', alignItems: 'center' },
+  logoImage: { position: 'absolute', width: 78, height: 78 },
+  shelfArtText: { fontSize: 28, fontWeight: '800', fontFamily: 'monospace', letterSpacing: 1 },
+  shelfLang: { position: 'absolute', bottom: 10, fontSize: 10, fontWeight: '700', color: 'rgba(255,255,255,0.72)', letterSpacing: 1.2 },
   shelfCardTitle: { fontSize: 14, fontWeight: '600', color: Colors.text, lineHeight: 18 },
   shelfCardSub: { fontSize: 12, color: Colors.textSecondary, marginTop: 4 },
   listItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
