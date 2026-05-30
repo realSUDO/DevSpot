@@ -33,9 +33,14 @@ export default function SnippetDetail() {
             <Ionicons name="chevron-down" size={24} color="#fff" />
           </TouchableOpacity>
           <Text style={s.headerLabel}>{snippet.language}</Text>
-          <TouchableOpacity onPress={handleFavorite}>
-            <Ionicons name={snippet.isFavorite ? 'heart' : 'heart-outline'} size={22} color={snippet.isFavorite ? Colors.primary : '#B3B3B3'} />
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', gap: 16 }}>
+            <TouchableOpacity onPress={() => { require('react-native').Clipboard?.setString?.(snippet.code); Alert.alert('Copied!'); }}>
+              <Ionicons name="copy-outline" size={20} color="#B3B3B3" />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={handleFavorite}>
+              <Ionicons name={snippet.isFavorite ? 'heart' : 'heart-outline'} size={20} color={snippet.isFavorite ? Colors.primary : '#B3B3B3'} />
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Title */}
@@ -45,8 +50,24 @@ export default function SnippetDetail() {
         {/* Code */}
         <View style={s.codeBlock}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled>
-            <Text style={s.code}>{snippet.code}</Text>
+            <Text style={s.code}>{colorize(snippet.code)}</Text>
           </ScrollView>
+        </View>
+
+        {/* Edit / Delete / Share */}
+        <View style={s.bottomActions}>
+          <TouchableOpacity style={s.bottomBtn} onPress={() => router.push(`/create?id=${id}`)}>
+            <Ionicons name="create-outline" size={18} color="#fff" />
+            <Text style={s.bottomBtnText}>Edit</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={s.bottomBtn} onPress={() => Alert.alert('Share', 'Coming soon')}>
+            <Ionicons name="share-outline" size={18} color="#fff" />
+            <Text style={s.bottomBtnText}>Share</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[s.bottomBtn, { borderColor: '#E74C3C40' }]} onPress={handleDelete}>
+            <Ionicons name="trash-outline" size={18} color="#E74C3C" />
+            <Text style={[s.bottomBtnText, { color: '#E74C3C' }]}>Delete</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Explain with AI - dark rectangular box */}
@@ -71,22 +92,6 @@ export default function SnippetDetail() {
           </View>
         )}
 
-        {/* Edit / Delete / Share */}
-        <View style={s.bottomActions}>
-          <TouchableOpacity style={s.bottomBtn} onPress={() => router.push(`/create?id=${id}`)}>
-            <Ionicons name="create-outline" size={18} color="#fff" />
-            <Text style={s.bottomBtnText}>Edit</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={s.bottomBtn} onPress={() => Alert.alert('Share', 'Coming soon')}>
-            <Ionicons name="share-outline" size={18} color="#fff" />
-            <Text style={s.bottomBtnText}>Share</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[s.bottomBtn, { borderColor: '#E74C3C40' }]} onPress={handleDelete}>
-            <Ionicons name="trash-outline" size={18} color="#E74C3C" />
-            <Text style={[s.bottomBtnText, { color: '#E74C3C' }]}>Delete</Text>
-          </TouchableOpacity>
-        </View>
-
         {/* Tags */}
         {snippet.tags ? (
           <View style={s.tags}>
@@ -109,6 +114,39 @@ function timeAgo(iso: string) {
   const h = Math.floor(m / 60);
   if (h < 24) return `${h}h ago`;
   return `${Math.floor(h / 24)}d ago`;
+}
+
+function colorize(code: string) {
+  const keywords = /\b(const|let|var|function|return|if|else|for|while|import|export|from|async|await|class|try|catch|def|self|None|True|False|func|package|SELECT|FROM|WHERE|CREATE|TABLE|INSERT|INTO|VALUES|PRIMARY|KEY|NOT|NULL|DEFAULT)\b/g;
+  const strings = /(["'`])(?:(?=(\\?))\2.)*?\1/g;
+  const comments = /(\/\/.*|#.*|--.*)/g;
+
+  const parts: { text: string; color: string }[] = [];
+  let lastIndex = 0;
+  const allMatches: { index: number; length: number; color: string; text: string }[] = [];
+
+  let match;
+  while ((match = keywords.exec(code)) !== null) allMatches.push({ index: match.index, length: match[0].length, color: '#c678dd', text: match[0] });
+  while ((match = strings.exec(code)) !== null) allMatches.push({ index: match.index, length: match[0].length, color: '#98c379', text: match[0] });
+  while ((match = comments.exec(code)) !== null) allMatches.push({ index: match.index, length: match[0].length, color: '#5c6370', text: match[0] });
+
+  allMatches.sort((a, b) => a.index - b.index);
+
+  const filtered: typeof allMatches = [];
+  let end = 0;
+  for (const m of allMatches) {
+    if (m.index >= end) { filtered.push(m); end = m.index + m.length; }
+  }
+
+  for (const m of filtered) {
+    if (m.index > lastIndex) parts.push({ text: code.slice(lastIndex, m.index), color: '#e0e0e0' });
+    parts.push({ text: m.text, color: m.color });
+    lastIndex = m.index + m.length;
+  }
+  if (lastIndex < code.length) parts.push({ text: code.slice(lastIndex), color: '#e0e0e0' });
+
+  const Text = require('react-native').Text;
+  return parts.map((p, i) => <Text key={i} style={{ color: p.color }}>{p.text}</Text>);
 }
 
 const s = StyleSheet.create({
