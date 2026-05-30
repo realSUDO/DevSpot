@@ -113,23 +113,23 @@ export default function HomeScreen() {
       </ScrollView>
 
       {/* Mini Player Bar */}
-      {lastViewed && (
-        <TouchableOpacity style={styles.miniPlayer} onPress={() => router.push(`/snippet/${lastViewed.id}`)} activeOpacity={0.9}>
-          <View style={styles.miniLeft}>
-            <View style={[styles.miniArt, { backgroundColor: langColor(lastViewed.language) + '30' }]}>
-              <Ionicons name="code-slash" size={14} color={langColor(lastViewed.language)} />
-            </View>
-            <View>
-              <Text style={styles.miniTitle} numberOfLines={1}>{lastViewed.title}</Text>
-              <Text style={styles.miniSub}>{lastViewed.language}</Text>
-            </View>
+      <TouchableOpacity style={styles.miniPlayer} onPress={() => lastViewed && router.push(`/snippet/${lastViewed.id}`)} activeOpacity={0.9}>
+        <View style={styles.miniLeft}>
+          <View style={[styles.miniArt, { backgroundColor: lastViewed ? langColor(lastViewed.language) + '30' : Colors.surfaceElevated }]}>
+            <Ionicons name={lastViewed ? 'code-slash' : 'musical-notes'} size={14} color={lastViewed ? langColor(lastViewed.language) : Colors.textMuted} />
           </View>
-          <View style={styles.miniActions}>
-            <Ionicons name="heart-outline" size={18} color={Colors.text} />
-            <Ionicons name="play" size={18} color={Colors.text} style={{ marginLeft: 16 }} />
+          <View>
+            <Text style={styles.miniTitle} numberOfLines={1}>{lastViewed?.title || 'No snippet playing'}</Text>
+            <Text style={styles.miniSub}>{lastViewed?.language || 'Create your first snippet'}</Text>
           </View>
-        </TouchableOpacity>
-      )}
+        </View>
+        <View style={styles.miniActions}>
+          <Ionicons name="copy-outline" size={18} color={Colors.text} />
+          <Ionicons name="play" size={18} color={Colors.text} style={{ marginLeft: 16 }} />
+        </View>
+        {/* Progress bar */}
+        <View style={styles.miniProgress}><View style={styles.miniProgressFill} /></View>
+      </TouchableOpacity>
 
       {/* FAB */}
       <TouchableOpacity style={styles.fab} onPress={() => router.push('/create')} activeOpacity={0.85}>
@@ -180,11 +180,13 @@ const styles = StyleSheet.create({
   listInfo: { flex: 1, marginLeft: 12 },
   listTitle: { fontSize: 15, fontWeight: '500', color: Colors.text },
   listSub: { fontSize: 12, color: Colors.textSecondary, marginTop: 2 },
-  miniPlayer: { position: 'absolute', bottom: 80, left: 8, right: 8, height: 56, backgroundColor: Colors.surfaceElevated, borderRadius: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, elevation: 10 },
+  miniPlayer: { position: 'absolute', bottom: 0, left: 8, right: 8, height: 56, backgroundColor: Colors.surfaceElevated, borderRadius: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, elevation: 10 },
   miniLeft: { flexDirection: 'row', alignItems: 'center', flex: 1 },
   miniArt: { width: 36, height: 36, borderRadius: 4, justifyContent: 'center', alignItems: 'center', marginRight: 10 },
   miniTitle: { fontSize: 13, fontWeight: '600', color: Colors.text, maxWidth: 180 },
   miniSub: { fontSize: 11, color: Colors.textSecondary },
   miniActions: { flexDirection: 'row', alignItems: 'center' },
-  fab: { position: 'absolute', bottom: 148, right: 20, width: 52, height: 52, borderRadius: 26, backgroundColor: Colors.primary, justifyContent: 'center', alignItems: 'center', elevation: 12, shadowColor: Colors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8 },
+  miniProgress: { position: 'absolute', bottom: 0, left: 8, right: 8, height: 2, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 1 },
+  miniProgressFill: { width: '33%', height: '100%', backgroundColor: Colors.primary, borderRadius: 1 },
+  fab: { position: 'absolute', bottom: 64, right: 16, width: 48, height: 48, borderRadius: 24, backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center', elevation: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.5, shadowRadius: 8 },
 });
