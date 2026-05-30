@@ -40,8 +40,8 @@ export default function HomeScreen() {
   const lastViewed = snippets[0];
 
   return (
+    <Sidebar visible={sidebarOpen} onClose={() => setSidebarOpen(false)}>
     <View style={styles.container}>
-      <Sidebar visible={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
         <LinearGradient colors={['#1a4a2e', '#121212']} style={styles.gradientHeader}>
@@ -134,6 +134,7 @@ export default function HomeScreen() {
       </TouchableOpacity>
 
     </View>
+    </Sidebar>
   );
 }
 
