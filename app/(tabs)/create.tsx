@@ -1,6 +1,6 @@
 import { View, Text, TextInput, StyleSheet, TouchableOpacity, ScrollView, Alert } from 'react-native';
-import { useState, useEffect } from 'react';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { useFocusEffect, useRouter, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { createSnippet, getSnippetById, updateSnippet } from '../../database/db';
 import { Colors } from '../../constants/theme';
@@ -17,13 +17,18 @@ export default function CreateScreen() {
   const [language, setLanguage] = useState('javascript');
   const [tags, setTags] = useState('');
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     if (id) {
       getSnippetById(id).then(s => {
         if (s) { setTitle(s.title); setCode(s.code); setLanguage(s.language); setTags(s.tags); }
       });
+    } else {
+      setTitle('');
+      setCode('');
+      setLanguage('javascript');
+      setTags('');
     }
-  }, [id]);
+  }, [id]));
 
   const handleSave = async () => {
     if (!title.trim()) { Alert.alert('Error', 'Enter a title'); return; }
