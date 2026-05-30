@@ -18,10 +18,10 @@ export default function RootLayout() {
   return (
     <>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#121212' } }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#121212' }, animation: 'fade' }}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="create" options={{ presentation: 'modal', headerShown: true, title: 'New Snippet', headerStyle: { backgroundColor: '#181818' }, headerTintColor: '#fff' }} />
-        <Stack.Screen name="snippet/[id]" options={{ headerShown: true, title: '', headerStyle: { backgroundColor: '#121212' }, headerTintColor: '#fff', headerTransparent: true }} />
+        <Stack.Screen name="snippet/[id]" />
+        <Stack.Screen name="settings" options={{ headerShown: true, title: 'Settings', headerStyle: { backgroundColor: '#181818' }, headerTintColor: '#fff', animation: 'slide_from_right' }} />
       </Stack>
     </>
   );

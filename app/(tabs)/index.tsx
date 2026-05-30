@@ -6,6 +6,7 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import { Snippet } from '../../types';
 import { getAllSnippets, toggleFavorite } from '../../database/db';
 import { Colors, Spacing, FontSize } from '../../constants/theme';
+import Sidebar from '../../components/Sidebar';
 
 const { width } = Dimensions.get('window');
 const TILE_W = (width - 48 - 8) / 2;
@@ -28,6 +29,7 @@ function getGreeting() {
 
 export default function HomeScreen() {
   const [snippets, setSnippets] = useState<Snippet[]>([]);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const router = useRouter();
 
   const load = () => getAllSnippets().then(setSnippets).catch(() => {});
@@ -39,16 +41,16 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
+      <Sidebar visible={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Gradient Header */}
+        {/* Header */}
         <LinearGradient colors={['#1a4a2e', '#121212']} style={styles.gradientHeader}>
           <View style={styles.header}>
+            <TouchableOpacity onPress={() => setSidebarOpen(true)} style={styles.avatar}>
+              <Ionicons name="person" size={14} color="#000" />
+            </TouchableOpacity>
             <Text style={styles.greeting}>{getGreeting()}</Text>
-            <View style={styles.headerIcons}>
-              <TouchableOpacity style={styles.iconBtn}><Ionicons name="notifications-outline" size={22} color={Colors.text} /></TouchableOpacity>
-              <TouchableOpacity style={styles.iconBtn}><Ionicons name="time-outline" size={22} color={Colors.text} /></TouchableOpacity>
-              <TouchableOpacity style={styles.avatar}><Ionicons name="person" size={14} color="#000" /></TouchableOpacity>
-            </View>
+            <TouchableOpacity style={styles.iconBtn}><Ionicons name="notifications-outline" size={22} color={Colors.text} /></TouchableOpacity>
           </View>
 
           {/* Quick Tiles Grid */}
@@ -131,10 +133,6 @@ export default function HomeScreen() {
         <View style={styles.miniProgress}><View style={styles.miniProgressFill} /></View>
       </TouchableOpacity>
 
-      {/* FAB */}
-      <TouchableOpacity style={styles.fab} onPress={() => router.push('/create')} activeOpacity={0.85}>
-        <Ionicons name="add" size={28} color="#000" />
-      </TouchableOpacity>
     </View>
   );
 }
@@ -156,11 +154,10 @@ function timeAgo(iso: string) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   gradientHeader: { paddingTop: 60, paddingHorizontal: Spacing.md, paddingBottom: Spacing.lg },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.lg },
-  greeting: { fontSize: 26, fontWeight: '700', color: Colors.text },
-  headerIcons: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  header: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.lg },
+  greeting: { fontSize: 22, fontWeight: '700', color: Colors.text, flex: 1, marginLeft: 12 },
   iconBtn: { padding: 4 },
-  avatar: { width: 30, height: 30, borderRadius: 15, backgroundColor: Colors.primary, justifyContent: 'center', alignItems: 'center' },
+  avatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: Colors.primary, justifyContent: 'center', alignItems: 'center' },
   tilesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tile: { width: TILE_W, flexDirection: 'row', alignItems: 'center', borderRadius: 4, overflow: 'hidden', height: 48 },
   tileIcon: { width: 48, height: 48, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.2)' },
@@ -188,5 +185,4 @@ const styles = StyleSheet.create({
   miniActions: { flexDirection: 'row', alignItems: 'center' },
   miniProgress: { position: 'absolute', bottom: 0, left: 8, right: 8, height: 2, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 1 },
   miniProgressFill: { width: '33%', height: '100%', backgroundColor: Colors.primary, borderRadius: 1 },
-  fab: { position: 'absolute', bottom: 64, right: 16, width: 48, height: 48, borderRadius: 24, backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center', elevation: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.5, shadowRadius: 8 },
 });
