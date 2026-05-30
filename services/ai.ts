@@ -8,7 +8,7 @@ export type AIResult = { explanation: string; error?: string };
 
 export async function getCodeExplanation(code: string, language: string): Promise<AIResult> {
   const apiKey = await SecureStore.getItemAsync(API_KEY_STORE);
-  if (!apiKey) return { explanation: '', error: 'No API key configured. Go to Settings to add your Groq API key.' };
+  if (!apiKey) return { explanation: '', error: 'No API key configured. Go to Settings to add your AI API key.' };
 
   const prompt = `You are a helpful programming tutor. Explain the following ${language} code clearly and concisely. Include:
 1. What the code does (brief summary)
@@ -36,7 +36,7 @@ Provide the explanation in plain text, no markdown.`;
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      return { explanation: '', error: `API Error: ${(err as any).error?.message || res.status}` };
+      return { explanation: '', error: `AI API error: ${(err as any).error?.message || res.status}` };
     }
 
     const data = await res.json();

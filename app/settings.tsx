@@ -38,10 +38,10 @@ export default function SettingsScreen() {
   };
 
   const handleSaveKey = async () => {
-    if (!apiKey.trim()) { Alert.alert('Error', 'Enter an API key'); return; }
+    if (!apiKey.trim()) { Alert.alert('Error', 'Enter your AI API key'); return; }
     await SecureStore.setItemAsync(API_KEY_STORE, apiKey.trim());
     setHasKey(true);
-    Alert.alert('Saved', 'API key stored securely.');
+    Alert.alert('Saved', 'AI API key stored securely.');
   };
 
   const handleDeleteKey = () => {
@@ -69,13 +69,13 @@ export default function SettingsScreen() {
         {/* AI Configuration */}
         <Text style={s.sectionTitle}>AI Configuration</Text>
         <View style={s.card}>
-          <Text style={s.cardLabel}>OpenAI / Gemini API Key</Text>
+          <Text style={s.cardLabel}>AI API Key</Text>
           <View style={s.keyRow}>
             <TextInput
               style={s.keyInput}
               value={apiKey}
               onChangeText={setApiKey}
-              placeholder="sk-... or AIza..."
+              placeholder="gsk_..."
               placeholderTextColor="#555"
               secureTextEntry={!showKey}
               autoCapitalize="none"
@@ -135,7 +135,7 @@ export default function SettingsScreen() {
         {/* Status */}
         <View style={s.statusRow}>
           <Ionicons name={hasKey ? 'checkmark-circle' : 'alert-circle'} size={16} color={hasKey ? Colors.primary : '#555'} />
-          <Text style={s.statusText}>{hasKey ? 'AI configured' : 'No API key — AI features disabled'}</Text>
+          <Text style={s.statusText}>{hasKey ? 'AI configured' : 'No AI API key — AI features disabled'}</Text>
         </View>
 
         {/* Logout */}

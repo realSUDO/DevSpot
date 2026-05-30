@@ -129,7 +129,7 @@ export default function SnippetDetail() {
             )}
             <View style={{ flex: 1 }}>
               <Text style={s.aiBoxTitle}>{aiLoading ? 'Generating...' : 'Explain with AI'}</Text>
-              <Text style={s.aiBoxSub}>{aiLoading ? 'Using Groq Llama 3.3 70B' : 'Get a logic breakdown of this snippet'}</Text>
+              <Text style={s.aiBoxSub}>{aiLoading ? 'Generating your explanation' : 'Get a logic breakdown of this snippet'}</Text>
             </View>
             {!aiLoading && <Ionicons name="chevron-forward" size={16} color="#555" />}
           </TouchableOpacity>
