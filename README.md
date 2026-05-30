@@ -1,63 +1,128 @@
 # DevSpot
 
-DevSpot is an offline-first Expo and React Native utility for storing, searching, organizing, explaining, and exporting reusable code snippets.
+A mobile app for developers who are tired of losing their useful code snippets. Save them, search them, tag them, and get AI explanations — all from your phone, even without internet.
 
-## Database Structure
+Built with React Native and Expo.
 
-Snippet data is stored locally in SQLite in the `snippets` table. Each row contains:
+---
 
-- `id`
-- `title`
-- `code`
-- `language`
-- `tags`
-- `isFavorite`
-- `explanation`
-- `createdAt`
-- `updatedAt`
+<p align="center">
+  <img width="100" alt="DevSpot screen" src="https://github.com/user-attachments/assets/80644877-7327-4cc5-a67e-7426ebdbb7f6" />
+  <img width="100" alt="DevSpot screen" src="https://github.com/user-attachments/assets/d1baebfd-7a98-413a-9f81-91ef76dbd81f" />
+  <img width="100" alt="DevSpot screen" src="https://github.com/user-attachments/assets/d70bb126-03ef-4858-9e35-1b8a68fa1b54" />
+  <img width="100" alt="DevSpot screen" src="https://github.com/user-attachments/assets/921fb9e1-686e-4137-81d5-c7e9c3e813e8" />
+  <img width="100" alt="DevSpot screen" src="https://github.com/user-attachments/assets/59c21a47-aba8-4067-9af5-09d75fcf1753" />
+  <img width="100" alt="DevSpot screen" src="https://github.com/user-attachments/assets/8217755d-3a6e-4b81-a9fd-013450113bcf" />
+</p>
 
-The database service provides create, read, update, delete, search, favorite, and AI explanation persistence operations.
+---
 
-## Offline Storage
+## What it does
 
-Core snippet workflows read and write SQLite directly, so creating, editing, deleting, searching, and viewing favorite snippets continue to work without an internet connection.
+You write code all day and occasionally hit on something worth keeping — a clever hook, a middleware pattern, a SQL schema you always forget. DevSpot is where those go. It's a personal snippet library that lives on your device.
 
-AsyncStorage stores application preferences. SecureStore stores the AI provider API key.
+* **Save snippets** with a title, language, and tags
+* **Search** across titles, code, tags, and language
+* **Mark favorites** so your most-used snippets are always one tap away
+* **Get AI explanations** — paste in a snippet and get a plain-English breakdown of what it does and how to improve it
+* **Export** snippets as `.txt`, `.js`, or `.json` files
+* **Share** snippets with other apps via the system share sheet
+* **Attach screenshots** from your gallery to any snippet
+* **Works offline** — everything except AI explanations works without internet
 
-## File Management
+---
 
-Expo FileSystem stores managed files under the app document directory:
+## Supported languages
 
-```text
+JavaScript, TypeScript, Python, Rust, Go, Swift, SQL, HTML, CSS, Bash
+
+The code viewer does basic syntax highlighting (keywords, strings, comments, numbers, function names) so it's readable at a glance.
+
+---
+
+## AI explanations
+
+DevSpot uses the Groq API (Llama 3.3 70B) to explain your code. You need to bring your own API key:
+
+1. Go to **Settings** in the app
+2. Paste your Groq API key
+3. Open any snippet and tap **Explain with AI**
+
+The explanation covers what the code does, a step-by-step walkthrough, and improvement suggestions. Once generated, it's saved locally so you can read it offline later.
+
+---
+
+<p align="center">
+  <strong>Demo Video</strong>
+</p>
+
+
+  https://github.com/user-attachments/assets/6262a205-50b5-4610-8c74-c36f13ed2e60
+
+
+---
+
+
+## File storage
+
+Exported snippets and attachments are stored in the app's document directory under `devsnippets/`. The folder structure looks like this:
+
+```txt
 devsnippets/
   attachments/
+    <snippet-id>/     ← screenshots attached to a specific snippet
     archive/
     copied/
     imports/
     resources/
-    <snippet-id>/
-  snippets/
+  snippets/           ← exported snippet files
 ```
 
-The Library Attachments tab supports:
+---
 
-- Adding images from the device gallery
-- Attaching screenshots to a selected snippet
-- Importing arbitrary local files
-- Downloading starter resources
-- Browsing stored folders
-- Copying files
-- Moving files
-- Deleting files
+## Running it locally
 
-Exported snippets are stored locally in `.txt`, `.js`, or `.json` format and appear in the Library Exports tab.
+You need Node.js and the Expo CLI.
 
-## AI Integration Workflow
+```bash
+npm install
+npx expo start
+```
 
-The Settings screen stores a Groq API key securely on-device. From a snippet details screen, the user can request an explanation. The app sends the selected code and language to the configured AI provider, then stores the returned summary, walkthrough, and improvement suggestions in SQLite alongside the snippet.
+Then scan the QR code with the Expo Go app, or press `a` for Android / `i` for iOS simulator.
 
-AI generation requires internet access. Previously saved explanations remain available offline.
+---
 
-## Sharing
+## Tech stack
 
-The snippet details screen can export snippets locally and share exported `.txt` files with other applications through Expo Sharing.
+* **Expo** (SDK 56) + **Expo Router** for navigation
+* **expo-sqlite** for local snippet storage
+* **expo-secure-store** for the API key
+* **AsyncStorage** for app preferences
+* **expo-file-system** for file management
+* **expo-sharing** + **expo-clipboard** for sharing and copying
+* **Groq API** for AI explanations
+* TypeScript throughout
+
+---
+
+## Project structure
+
+```txt
+app/
+  (tabs)/         ← main tab screens (home, search, library, etc.)
+  snippet/[id]    ← snippet detail view
+  create.tsx      ← create / edit form
+  favorites.tsx   ← favorites list
+  settings.tsx    ← API key config
+database/
+  db.ts           ← all SQLite operations
+services/
+  ai.ts           ← Groq API integration
+  export.ts       ← file export helpers
+types/
+  index.ts        ← Snippet type definitions
+constants/
+  theme.ts        ← colors
+```
+
