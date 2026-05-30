@@ -1,6 +1,6 @@
-# DevSnippets
+# DevSpot
 
-DevSnippets is an offline-first Expo and React Native utility for storing, searching, organizing, explaining, and exporting reusable code snippets.
+DevSpot is an offline-first Expo and React Native utility for storing, searching, organizing, explaining, and exporting reusable code snippets.
 
 ## Database Structure
 

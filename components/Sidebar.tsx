@@ -58,7 +58,7 @@ export default function SidebarLayout({ visible, onClose, children }: Props) {
         </TouchableOpacity>
 
         <View style={s.footer}>
-          <Text style={s.footerText}>DevSnippets v1.0.0</Text>
+          <Text style={s.footerText}>DevSpot v1.0.0</Text>
         </View>
       </View>
 

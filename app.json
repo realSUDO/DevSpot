@@ -1,17 +1,19 @@
 {
   "expo": {
-    "name": "DevSnippets",
-    "slug": "DevSnippets",
+    "name": "DevSpot",
+    "slug": "DevSpot",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": "devsnippets",
+    "icon": "./assets/images/devspot-logo.png",
+    "scheme": "devspot",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#121212",
     "ios": {
       "supportsTablet": true
     },
     "android": {
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.miniits.DevSpot"
     },
     "web": {
       "bundler": "metro",
@@ -19,7 +21,19 @@
     },
     "plugins": [
       "expo-router",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/devspot-splash.png",
+          "imageWidth": 240,
+          "resizeMode": "contain",
+          "backgroundColor": "#121212",
+          "dark": {
+            "image": "./assets/images/devspot-splash.png",
+            "backgroundColor": "#121212"
+          }
+        }
+      ],
       "expo-sqlite",
       "expo-secure-store",
       "expo-sharing",
@@ -27,6 +41,12 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "400bec87-6ca7-44c0-a2eb-433a82c8966c"
+      }
     }
   }
 }
