@@ -1,5 +1,5 @@
-import { View, Text, StyleSheet, TouchableOpacity, Animated, Dimensions, Pressable } from 'react-native';
-import { useRef, useEffect } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Dimensions, Pressable, Easing } from 'react-native';
+import { useRef, useLayoutEffect } from 'react';
 import { useRouter } from 'expo-router';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Colors } from '../constants/theme';
@@ -13,8 +13,8 @@ export default function SidebarLayout({ visible, onClose, children }: Props) {
   const translateX = useRef(new Animated.Value(0)).current;
   const router = useRouter();
 
-  useEffect(() => {
-    Animated.spring(translateX, { toValue: visible ? DRAWER_W : 0, useNativeDriver: true, damping: 20, stiffness: 200 }).start();
+  useLayoutEffect(() => {
+    Animated.timing(translateX, { toValue: visible ? DRAWER_W : 0, duration: 180, useNativeDriver: true }).start();
   }, [visible]);
 
   const navigate = (path: string) => { onClose(); setTimeout(() => router.push(path as any), 250); };
@@ -74,13 +74,13 @@ export default function SidebarLayout({ visible, onClose, children }: Props) {
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0a0a0a' },
-  drawer: { position: 'absolute', left: 0, top: 0, bottom: 0, width: DRAWER_W, backgroundColor: '#0a0a0a', paddingTop: 70, paddingHorizontal: 24 },
+  root: { flex: 1, backgroundColor: '#282828' },
+  drawer: { position: 'absolute', left: 0, top: 0, bottom: 0, width: DRAWER_W, backgroundColor: '#282828', paddingTop: 70, paddingHorizontal: 24 },
   profile: { marginBottom: 24 },
   avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: Colors.primary, justifyContent: 'center', alignItems: 'center', marginBottom: 14 },
   profileName: { fontSize: 20, fontWeight: '700', color: '#fff' },
   profileSub: { fontSize: 13, color: '#B3B3B3', marginTop: 2 },
-  divider: { height: 1, backgroundColor: '#1a1a1a', marginVertical: 14 },
+  divider: { height: 1, backgroundColor: '#3a3a3a', marginVertical: 14 },
   item: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, gap: 16 },
   itemText: { fontSize: 15, fontWeight: '500', color: '#fff' },
   footer: { position: 'absolute', bottom: 50, left: 24 },
